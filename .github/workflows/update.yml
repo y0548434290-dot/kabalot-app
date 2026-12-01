@@ -12,18 +12,36 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: בדיקה ועדכון לגרסה האחרונה
+      - name: בדיקת החתימה ועדכון לגרסה האחרונה
         run: |
+          set -euo pipefail
           git clone --depth 1 https://github.com/y0548434290-dot/kabalot-app.git /tmp/up
+          cat > /tmp/kb-pub.pem <<'KEY'
+          -----BEGIN PUBLIC KEY-----
+          MCowBQYDK2VwAyEAsvhanxYxa8lOMmPw+s8sUR+jSZrlVEtJYTeoAU9xU7k=
+          -----END PUBLIC KEY-----
+          KEY
+          sed -i 's/^ *//' /tmp/kb-pub.pem
+          cd /tmp/up
+          if [ ! -f RELEASE.sha256 ] || [ ! -f RELEASE.sig ]; then echo "::error::הגרסה במאגר לא חתומה - העדכון נעצר"; exit 1; fi
+          base64 -d RELEASE.sig > /tmp/kb.sig
+          openssl pkeyutl -verify -pubin -inkey /tmp/kb-pub.pem -rawin -in RELEASE.sha256 -sigfile /tmp/kb.sig || { echo "::error::החתימה של BarduGo לא תקינה - העדכון נעצר"; exit 1; }
+          sha256sum --check --strict --quiet RELEASE.sha256 || { echo "::error::קובץ שונה אחרי החתימה - העדכון נעצר"; exit 1; }
+          find . -type f ! -path './.git/*' ! -path './.github/*' ! -name RELEASE.sha256 ! -name RELEASE.sig -printf '%P\n' | LC_ALL=C sort > /tmp/have
+          cut -c67- RELEASE.sha256 | LC_ALL=C sort > /tmp/want
+          diff /tmp/have /tmp/want || { echo "::error::יש במאגר קבצים שלא חתומים - העדכון נעצר"; exit 1; }
+          NEW="$(cat VERSION)"; OLD="$(cat "$GITHUB_WORKSPACE/VERSION" 2>/dev/null || echo 0)"
+          if [ "$(printf '%s\n%s\n' "$OLD" "$NEW" | LC_ALL=C sort | tail -1)" != "$NEW" ]; then echo "::error::הגרסה במאגר ($NEW) ישנה מהמותקנת ($OLD) - העדכון נעצר"; exit 1; fi
+          cd "$GITHUB_WORKSPACE"
           rsync -a --checksum --delete --exclude .git --exclude .github /tmp/up/ ./
           if [ -n "$(git status --porcelain)" ]; then
             # בשם בעל המאגר: במסלול החינמי של Vercel, העלאה של שינוי בשם מישהו אחר נחסמת
             git config user.name "${{ github.repository_owner }}"
             git config user.email "${{ github.repository_owner_id }}+${{ github.repository_owner }}@users.noreply.github.com"
             git add -A
-            git commit -m "עדכון לגרסה $(cat VERSION)"
+            git commit -m "עדכון לגרסה $NEW (חתימה נבדקה)"
             git push
-            echo "עודכן לגרסה $(cat VERSION)"
+            echo "עודכן לגרסה $NEW"
           else
-            echo "כבר בגרסה האחרונה ($(cat VERSION))"
+            echo "כבר בגרסה האחרונה ($NEW)"
           fi

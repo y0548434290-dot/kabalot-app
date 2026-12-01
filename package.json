@@ -8,6 +8,6 @@
     "node": "22.x"
   },
   "dependencies": {
-    "@vercel/functions": "^3.11.1"
+    "@vercel/functions": "3.11.1"
   }
 }
