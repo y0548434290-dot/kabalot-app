@@ -26,6 +26,10 @@
       "destination": "/index.html"
     },
     {
+      "source": "/kabalot-app/tx",
+      "destination": "/index.html"
+    },
+    {
       "source": "/kabalot-app/tx/:token",
       "destination": "/index.html"
     },
@@ -40,6 +44,18 @@
     {
       "source": "/kabalot-app/:file",
       "destination": "/:file"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy.html"
+    },
+    {
+      "source": "/kabalot-app/privacy",
+      "destination": "/privacy.html"
+    },
+    {
+      "source": "/tx",
+      "destination": "/index.html"
     },
     {
       "source": "/tx/:token",
@@ -86,6 +102,14 @@
     }
   ],
   "crons": [
+    {
+      "path": "/api/check",
+      "schedule": "0 3 * * *"
+    },
+    {
+      "path": "/api/check",
+      "schedule": "0 4 * * *"
+    },
     {
       "path": "/api/check",
       "schedule": "17 9 * * *"

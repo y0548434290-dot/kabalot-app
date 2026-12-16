@@ -156,6 +156,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .hero-main .msg { color: var(--ink); }
 .field-err { color: var(--err); font-size: 14px; margin: 4px 0 0; font-weight: 700; }
 
+/* hidden מסתיר תמיד - גם אלמנט שיש לו display משלו. בלי זה label.check (flex) נשאר גלוי,
+   והחיפוש ברשימת הלקוחות בדף התנועה לא הסתיר אף שורה (דיווח לקוח, 10.12.2026). */
+[hidden] { display: none !important; }
+
 /* ---------- טפסים ---------- */
 label { display: block; font-weight: 700; margin: 14px 0 5px; }
 label.check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; margin: 10px 0; cursor: pointer; }
@@ -249,3 +253,37 @@ details.group > .g-body { padding-bottom: 16px; border-top: 1.5px solid var(--li
 
 /* מפתח ההצפנה החיצוני בשלב "נעילת המפתחות" */
 input.mono { font-family: Consolas, "Courier New", monospace; font-size: 13px; flex: 1 1 260px; min-width: 0; }
+
+/* אימות חוזר לפעולה רגישה (בטוח 24) */
+dialog.reauth { max-width: 26rem; width: calc(100% - 2rem); border: 1px solid var(--line, #d9e6e2); border-radius: 14px; padding: 22px; direction: rtl; text-align: right; }
+dialog.reauth::backdrop { background: rgb(20 30 28 / .45); }
+dialog.reauth h2 { margin: 0 0 8px; font-size: 1.15rem; }
+
+/* שדה סוד (מפתח API) - מוסתר בזמן ההקלדה. מחלקה ולא style מוטבע, שנחסם ב-CSP (בטוח 36) */
+.masked { -webkit-text-security: disc; text-security: disc; }
+
+/* מדיניות פרטיות (בטוח 44) */
+.privacy h1 { margin-top: 0; }
+.privacy h2 { font-size: 1.15rem; margin: 1.6em 0 .4em; }
+.privacy ul { padding-inline-start: 1.2em; line-height: 1.8; }
+.privacy p { line-height: 1.8; }
+.site-foot { text-align: center; font-size: 13px; color: var(--muted, #63706d); padding: 24px 16px 32px; }
+.site-foot a { color: inherit; }
+
+/* רשימת הלקוחות המקומית (איזי קאונט) */
+/* מקום קבוע לפס הגלילה: כשהודעה מגדילה רשימה קצרה ופס הגלילה מופיע, השורות לא זזות לרוחב מתחת לעכבר */
+.ez-list { max-width: 720px; scrollbar-gutter: stable; }
+.ez-row { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.ez-row:last-child { border-bottom: 0; }
+.ez-row .ez-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+/* שם הלקוח והפרטים שאחריו (מספר זהות, מייל, תגית): הרווח ביניהם הוא gap - לא רווח בטקסט (נבלע) ולא margin
+   (בפרט שכיוונו משמאל לימין הוא נופל בצד הלא נכון). כל פרט נשאר שלם בשורה אחת; מייל ארוך נחתך בשלוש נקודות. */
+.ez-row .ez-name, .cust-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px .7em; }
+.cust-line { flex: 1; min-width: 0; }
+.ez-row .ez-name > *, .cust-line > * { white-space: nowrap; min-width: 0; max-width: 100%; }
+.ez-row .ez-name > .hint, .cust-line > .hint { unicode-bidi: isolate; overflow: hidden; text-overflow: ellipsis; margin: 0; }
+.ez-row .ez-name > :first-child, .cust-line > :first-child { white-space: normal; overflow-wrap: anywhere; }
+/* כפתור המחיקה נשאר במקומו כשההודעה ("ללחוץ שוב כדי לאשר") מופיעה - היא יורדת לשורה משלה מתחת */
+.ez-row > .row > .action { display: contents; }
+.ez-row > .row > .action > .msg { flex-basis: 100%; margin: 2px 0 0; }
+.ez-edit { display: grid; gap: 8px; margin: 8px 0; max-width: 480px; }
