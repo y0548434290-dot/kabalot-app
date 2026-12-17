@@ -8,14 +8,28 @@ permissions:
 concurrency: update
 jobs:
   update:
-    if: github.repository != 'y0548434290-dot/kabalot-app'
+    if: github.repository != 'y0548434290-dot/kabalot-app' && github.repository != 'y0548434290-dot/kabalot-app-private'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1 - נעול לטביעה מדויקת, לא לתג שאפשר להזיז
       - name: בדיקת החתימה ועדכון לגרסה האחרונה
+        env:
+          KB_DEPLOY_KEY: ${{ secrets.KABALOT_DEPLOY_KEY }}
         run: |
           set -euo pipefail
-          git clone --depth 1 https://github.com/y0548434290-dot/kabalot-app.git /tmp/up
+          if [ -n "${KB_DEPLOY_KEY:-}" ]; then
+            # מאגר פרטי: מפתח קריאה בלבד לכל לקוח (deploy key), ושרת גיטהאב מזוהה לפי מפתח קבוע
+            install -d -m 700 ~/.ssh
+            printf '%s\n' "$KB_DEPLOY_KEY" | tr -d '\r' > ~/.ssh/kb_deploy
+            chmod 600 ~/.ssh/kb_deploy
+            echo 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > ~/.ssh/kb_known_hosts
+            GIT_SSH_COMMAND="ssh -i $HOME/.ssh/kb_deploy -o IdentitiesOnly=yes -o UserKnownHostsFile=$HOME/.ssh/kb_known_hosts -o StrictHostKeyChecking=yes" \
+              git clone --depth 1 git@github.com:y0548434290-dot/kabalot-app-private.git /tmp/up \
+              || { rm -f ~/.ssh/kb_deploy; echo "::error::לא הצלחתי להוריד את העדכון מ-BarduGo - מפתח העדכון (KABALOT_DEPLOY_KEY) לא תקין או בוטל"; exit 1; }
+            rm -f ~/.ssh/kb_deploy
+          else
+            git clone --depth 1 https://github.com/y0548434290-dot/kabalot-app.git /tmp/up
+          fi
           cat > /tmp/kb-pub.pem <<'KEY'
           -----BEGIN PUBLIC KEY-----
           MCowBQYDK2VwAyEAsvhanxYxa8lOMmPw+s8sUR+jSZrlVEtJYTeoAU9xU7k=
