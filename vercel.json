@@ -6,10 +6,12 @@
   ],
   "functions": {
     "api/check.js": {
-      "maxDuration": 300
+      "maxDuration": 300,
+      "includeFiles": "{api,lib}/**/*.js"
     },
     "api/app.js": {
-      "maxDuration": 300
+      "maxDuration": 300,
+      "includeFiles": "{api,lib}/**/*.js"
     }
   },
   "rewrites": [
