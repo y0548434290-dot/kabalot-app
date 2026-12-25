@@ -154,6 +154,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .msg.err { background: var(--err-bg); color: var(--err); border-color: #f0b8b2; }
 .msg.warn { background: var(--warn-bg); color: var(--warn); border-color: #f0d88f; }
 .hero-main .msg { color: var(--ink); }
+.msg.lines { white-space: pre-line; }
 .field-err { color: var(--err); font-size: 14px; margin: 4px 0 0; font-weight: 700; }
 
 /* hidden מסתיר תמיד - גם אלמנט שיש לו display משלו. בלי זה label.check (flex) נשאר גלוי,
