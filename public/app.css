@@ -288,3 +288,4 @@ dialog.reauth h2 { margin: 0 0 8px; font-size: 1.15rem; }
 .ez-row > .row > .action { display: contents; }
 .ez-row > .row > .action > .msg { flex-basis: 100%; margin: 2px 0 0; }
 .ez-edit { display: grid; gap: 8px; margin: 8px 0; max-width: 480px; }
+.conn { margin-top: 10px; }
